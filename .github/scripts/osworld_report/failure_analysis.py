@@ -285,8 +285,17 @@ class Tools:
         return "\n".join([" | ".join(cols)] + [" | ".join(str(v) for v in row) for row in rows])
 
 
+def _parse_xml(data: bytes):
+    # Office documents never need a DOCTYPE; rejecting it blocks entity
+    # expansion (billion laughs) in untrusted artifacts. ElementTree does
+    # not resolve external entities.
+    if b"<!DOCTYPE" in data:
+        raise ValueError("XML with DOCTYPE is not accepted")
+    return ElementTree.fromstring(data)
+
+
 def _xml_text(data: bytes, para: str) -> str:
-    out, root = [], ElementTree.fromstring(data)
+    out, root = [], _parse_xml(data)
     for el in root.iter():
         tag = el.tag.rsplit("}", 1)[-1]
         if tag == "t" and el.text:
@@ -300,12 +309,12 @@ def _xlsx_text(z: zipfile.ZipFile) -> str:
     ns = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
     shared = []
     if "xl/sharedStrings.xml" in z.namelist():
-        for si in ElementTree.fromstring(z.read("xl/sharedStrings.xml")).iter(f"{ns}si"):
+        for si in _parse_xml(z.read("xl/sharedStrings.xml")).iter(f"{ns}si"):
             shared.append("".join(t.text or "" for t in si.iter(f"{ns}t")))
     lines = []
     for name in sorted(n for n in z.namelist() if re.match(r"xl/worksheets/sheet\d+\.xml$", n)):
         lines.append(f"--- {name.split('/')[-1]}")
-        for c in ElementTree.fromstring(z.read(name)).iter(f"{ns}c"):
+        for c in _parse_xml(z.read(name)).iter(f"{ns}c"):
             v, f = c.find(f"{ns}v"), c.find(f"{ns}f")
             value = v.text if v is not None else ""
             if c.get("t") == "s" and value:

@@ -9,6 +9,8 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import io
+import tarfile
 import tempfile
 from types import ModuleType, SimpleNamespace
 import unittest
@@ -26,6 +28,24 @@ with patch.object(sys, 'path', [str(ROOT / 'scripts'), *sys.path]):
 
 
 class WindowsSourceBuildTests(unittest.TestCase):
+    def test_unpack_rejects_members_escaping_destination(self):
+        for name, linkname in (('../escape.txt', ''), ('src/../../escape.txt', ''),
+                               ('src/link', '/etc/passwd')):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                archive = root / 'source.tar'
+                with tarfile.open(archive, 'w') as tar:
+                    member = tarfile.TarInfo(name)
+                    if linkname:
+                        member.type = tarfile.SYMTYPE
+                        member.linkname = linkname
+                    else:
+                        member.size = 1
+                    tar.addfile(member, io.BytesIO(b'x') if not linkname else None)
+                with self.assertRaisesRegex(ValueError, 'escapes destination'):
+                    builder.unpack(archive, root / 'out')
+                self.assertFalse((root / 'escape.txt').exists())
+
     def test_wheels_get_static_zlib_libraries_and_shared_imports_stay_separate(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

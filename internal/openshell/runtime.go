@@ -864,7 +864,13 @@ func writeArchiveBinary(reader io.Reader, dstDir string) (string, error) {
 		_ = file.Close()
 		return tmp, err
 	}
-	if _, err := io.Copy(file, reader); err != nil {
+	// The archive download is capped at 256 MiB; cap the extracted binary
+	// the same way so a decompression bomb cannot fill the disk.
+	written, err := io.Copy(file, io.LimitReader(reader, (256<<20)+1))
+	if err == nil && written > 256<<20 {
+		err = fmt.Errorf("extracted binary exceeds 256 MiB")
+	}
+	if err != nil {
 		_ = file.Close()
 		return tmp, fmt.Errorf("write OpenShell binary: %w", err)
 	}

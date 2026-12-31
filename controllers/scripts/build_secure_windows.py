@@ -32,17 +32,40 @@ def run(arguments, cwd=None, env=None):
     subprocess.run([str(value) for value in arguments], cwd=cwd, env=env, check=True)
 
 
+def _validated_members(source, destination):
+    """Reject archive members that could write outside destination.
+
+    Archives are SHA-256 pinned before extraction; this is defense in depth
+    so a compromised or substituted archive cannot traverse paths or plant
+    links/devices outside the build tree. Old runner Pythons lack
+    tarfile's data filter, so validate members explicitly.
+    """
+    destination = destination.resolve()
+    members = source.getmembers()
+    for member in members:
+        target = (destination / member.name).resolve()
+        if target != destination and destination not in target.parents:
+            raise ValueError(f'Archive member escapes destination: {member.name}')
+        if member.issym() or member.islnk():
+            link_target = (target.parent / member.linkname).resolve()
+            if link_target != destination and destination not in link_target.parents:
+                raise ValueError(f'Archive link escapes destination: {member.name}')
+        elif not (member.isfile() or member.isdir()):
+            raise ValueError(f'Unsupported archive member type: {member.name}')
+    return members
+
+
 def unpack(archive, destination):
     if destination.exists():
         shutil.rmtree(destination)
     destination.mkdir(parents=True)
     # fetch_sources verifies every archive before this function is called.
     with tarfile.open(archive) as source:
-        members = source.getmembers()
+        members = _validated_members(source, destination)
         roots = {Path(member.name).parts[0] for member in members}
         if len(roots) != 1:
             raise ValueError(f'Expected one source directory in {archive}')
-        source.extractall(destination)
+        source.extractall(destination, members=members)
     return destination / roots.pop()
 
 
