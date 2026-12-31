@@ -23,7 +23,7 @@ def download_bytes(url):
                 '-Url', url, '-Destination', str(target),
             ], check=True)
             return target.read_bytes()
-    with urllib.request.urlopen(url, timeout=120) as response:
+    with urllib.request.urlopen(url, timeout=120) as response:  # pinned manifest URL, SHA-256 verified by caller # nosec B310
         return response.read()
 
 

@@ -51,7 +51,7 @@ class AppConfig(BaseModel):
     """Application configuration."""
 
     terminal_config: Optional[TerminalConfig] = None
-    host: str = Field(default="0.0.0.0", description="Host to bind the server to")
+    host: str = Field(default="0.0.0.0", description="Host to bind the server to")  # VM-internal controller behind fail-closed bearer auth # nosec B104
     port: int = Field(default=8002, description="Port to bind the server to")
     log_level: str = Field(default="INFO", description="Logging level")
 
@@ -159,7 +159,7 @@ class Config:
             terminal_settings.encoding = os.getenv("TERMINAL_ENCODING")
 
         # App configuration
-        host = app_config.get("host", "0.0.0.0")
+        host = app_config.get("host", "0.0.0.0")  # VM-internal controller behind fail-closed bearer auth # nosec B104
         if os.getenv("TERMINAL_HOST"):
             host = os.getenv("TERMINAL_HOST")
 

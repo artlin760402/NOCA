@@ -22,7 +22,7 @@ def type_text(request: TypeRequest):
     with physical_input_lock():
         success = enhanced_type(request.text)
         if not success:
-            pyautogui.write(request.text)
+            pyautogui.write(request.text)  # nosemgrep: python.django.security.injection.request-data-write.request-data-write - authenticated typing endpoint; writing request text is its purpose
         return {
             "status": "success",
             "action": "type",

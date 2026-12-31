@@ -52,7 +52,7 @@ def download(url, destination, expected=""):
         request = urllib.request.Request(url, headers={"User-Agent": "NOCA-source-compliance"})
         for attempt in range(1, 4):
             try:
-                with urllib.request.urlopen(request, timeout=90) as response, temporary.open("wb") as output:
+                with urllib.request.urlopen(request, timeout=90) as response, temporary.open("wb") as output:  # pinned source-compliance URL, digest verified before caching # nosec B310
                     while chunk := response.read(1024 * 1024):
                         output.write(chunk)
                 if expected and digest(temporary) != expected.removeprefix("sha256:"):
@@ -239,7 +239,7 @@ def collect(output, plan, registry):
     inventory = json.loads((output / "inventory.json").read_text())
     start, end = plan["base_manifest_range"]
     request = urllib.request.Request(plan["base_source_archive"], headers={"Range": f"bytes={start}-{end}"})
-    with urllib.request.urlopen(request, timeout=90) as response:
+    with urllib.request.urlopen(request, timeout=90) as response:  # base archive URL from the pinned publishing plan # nosec B310
         if response.status != 206:
             raise RuntimeError("NVIDIA base source archive must support a verifiable manifest range")
         manifest = response.read(end - start + 1)

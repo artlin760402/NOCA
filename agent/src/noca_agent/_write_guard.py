@@ -46,7 +46,7 @@ def restrict_writes(root: str) -> None:
         for path, access, flags in (
             (root, writes, os.O_DIRECTORY),
             ('/dev/null', (1 << 1) | (1 << 14), 0),
-            ('/dev/shm', writes, os.O_DIRECTORY),
+            ('/dev/shm', writes, os.O_DIRECTORY),  # /dev/shm is an allowlisted Landlock path, opened O_NOFOLLOW # nosec B108
         ):
             target = os.open(path, os.O_PATH | os.O_NOFOLLOW | flags)
             try:

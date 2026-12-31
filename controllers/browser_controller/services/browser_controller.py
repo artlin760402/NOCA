@@ -54,7 +54,7 @@ def _get_global_chromium_start_lock() -> asyncio.Lock:
 
 def _cdp_version_ready(cdp_url: str, timeout: float = 1.0) -> bool:
     try:
-        with urlopen(f"{cdp_url.rstrip('/')}/json/version", timeout=timeout) as response:
+        with urlopen(f"{cdp_url.rstrip('/')}/json/version", timeout=timeout) as response:  # operator-configured local CDP endpoint health check # nosec B310
             return 200 <= response.status < 300
     except (OSError, URLError, ValueError):
         return False

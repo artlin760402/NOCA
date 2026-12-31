@@ -352,7 +352,7 @@ class Orchestrator:
             changed = fresh != self.target
             renew = [r for r in self.results.values() if r.step_id in active and r.human_request
                      and r.human_request.approvals and not self.needs_plan
-                     and requests.get(r.human_request.request_id, {}).get("status") in {"answered", "consumed"}
+                     and requests.get(r.human_request.request_id, {}).get("status") in {"answered", "consumed"}  # dict.get on local request rows, not an HTTP call # nosec B113
                      and requests[r.human_request.request_id]["response"].get("decision") == "approve"
                      and (not self.target or changed)]
             if renew:
@@ -377,7 +377,7 @@ class Orchestrator:
                     if result.step_id in active and result.status == "interrupted" and result.step_id not in self.reviewed_interruptions:
                         self.continuations[result.step_id] = result
                     continue
-                row = requests.get(request.request_id)
+                row = requests.get(request.request_id)  # dict.get on local request rows, not an HTTP call # nosec B113 # nosemgrep: python.django.security.injection.ssrf.ssrf-injection-requests.ssrf-injection-requests
                 if row is None or row["status"] not in {"answered", "consumed"}:
                     continue
                 if request.approvals and (self.request_plans.get(request.request_id) != self.plan_generation or self.needs_plan):

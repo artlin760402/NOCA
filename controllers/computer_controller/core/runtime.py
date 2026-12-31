@@ -16,7 +16,7 @@ from computer_controller.contracts.config import (
     load_runtime_config,
 )
 
-DEFAULT_HOST = "0.0.0.0"
+DEFAULT_HOST = "0.0.0.0"  # VM-internal controller behind fail-closed bearer auth # nosec B104
 DEFAULT_PORT = RuntimeConfig.model_fields[
     "computer_interaction_port"
 ].default

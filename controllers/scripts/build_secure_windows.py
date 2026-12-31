@@ -65,7 +65,7 @@ def unpack(archive, destination):
         roots = {Path(member.name).parts[0] for member in members}
         if len(roots) != 1:
             raise ValueError(f'Expected one source directory in {archive}')
-        source.extractall(destination, members=members)
+        source.extractall(destination, members=members)  # members validated by _validated_members; archive SHA-256 pinned # nosec B202
     return destination / roots.pop()
 
 
