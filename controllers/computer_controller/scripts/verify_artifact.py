@@ -108,7 +108,7 @@ def smoke_test(
                             f"https://127.0.0.1:{port}/health/live",
                             headers={"Authorization": f"Bearer {AUTH_TOKEN}"},
                         )
-                        with urllib.request.urlopen(
+                        with urllib.request.urlopen(  # loopback health check of the artifact under test # nosec B310
                             request,
                             context=tls_context,
                             timeout=1,

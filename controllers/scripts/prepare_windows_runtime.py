@@ -54,7 +54,7 @@ def prepare(destination):
         # Only this digest-pinned upstream archive is accepted. Python on old
         # runners does not have tarfile's data extraction filter.
         with tarfile.open(fileobj=archive, mode='r:gz') as source:
-            source.extractall(destination, members=_validated_members(source, destination))
+            source.extractall(destination, members=_validated_members(source, destination))  # members validated by _validated_members; archive SHA-256 pinned # nosec B202
     python = destination / 'python' / 'python.exe'
     subprocess.run([str(python), '-c',
                     'import sys; assert sys.version_info[:3] == (3, 11, 18)'], check=True)

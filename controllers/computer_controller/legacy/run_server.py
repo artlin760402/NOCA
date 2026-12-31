@@ -35,7 +35,7 @@ if __name__ == "__main__":
 
     uvicorn.run(
         "main:app",
-        host="0.0.0.0",
+        host="0.0.0.0",  # VM-internal controller behind fail-closed bearer auth # nosec B104
         port=8000,
         reload=reload_enabled,
         log_level="info",

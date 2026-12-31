@@ -63,7 +63,7 @@ from computer_controller.platforms.linux.visual import (
 from computer_controller.platforms.linux.x11 import X11Unavailable, X11VisualNative
 
 
-DEFAULT_OUTPUT_DIR = Path("/tmp/p1-06-lnx-smoke")
+DEFAULT_OUTPUT_DIR = Path("/tmp/p1-06-lnx-smoke")  # fixed output dir for a local smoke script # nosec B108
 LEASE_ID = "lease_p1_06_lnx_smoke"
 DESKTOP_RESOURCE_KEY = "desktop:p1-06-lnx-smoke"
 OWNER_ID = "owner_p1_06_lnx_smoke"

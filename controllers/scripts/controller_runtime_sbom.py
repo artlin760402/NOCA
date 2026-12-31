@@ -201,7 +201,7 @@ def add_executable(document, packages, path, work, names, owners, executable_has
             continue
         member = name.replace("\\", "/")
         data = bundle.extract(name)
-        sha1 = hashlib.sha1(data, usedforsecurity=False).hexdigest()
+        sha1 = hashlib.sha1(data, usedforsecurity=False).hexdigest()  # nosemgrep: python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1 - SPDX checksum only, usedforsecurity=False, SHA256 alongside
         native_checksums.append(sha1)
         file_id = f"SPDXRef-Binary-{len(document['files']) + 1}"
         file_entry = {
@@ -232,7 +232,7 @@ def add_executable(document, packages, path, work, names, owners, executable_has
         executable.update(
             filesAnalyzed=True, licenseInfoFromFiles=["NOASSERTION"],
             packageVerificationCode={
-                "packageVerificationCodeValue": hashlib.sha1(combined, usedforsecurity=False).hexdigest(),
+                "packageVerificationCodeValue": hashlib.sha1(combined, usedforsecurity=False).hexdigest(),  # nosemgrep: python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1 - SPDX package verification code is defined over SHA-1 values
             },
         )
     for component in sorted(components):

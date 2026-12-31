@@ -60,8 +60,8 @@ def get_pyautogui():
             else:
                 # Try to find Xauthority in common locations
                 possible_paths = [
-                    "/tmp/.Xauthority",
-                    f"/tmp/.Xauthority-{os.getuid()}",
+                    "/tmp/.Xauthority",  # probing standard Xauthority locations, read-only # nosec B108
+                    f"/tmp/.Xauthority-{os.getuid()}",  # probing standard Xauthority locations, read-only # nosec B108
                     "/var/run/gdm/auth-for-{}-*/database".format(
                         os.environ.get("USER", "root")
                     ),

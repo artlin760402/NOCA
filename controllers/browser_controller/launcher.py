@@ -32,7 +32,7 @@ def main():
     try:
         # browser-use can load a local .env while importing the application.
         # Select the listener from the launch environment before that happens.
-        host = listener_host("BROWSER_HOST", "0.0.0.0")
+        host = listener_host("BROWSER_HOST", "0.0.0.0")  # VM-internal controller behind fail-closed bearer auth # nosec B104
         port = listener_port("BROWSER_PORT", 8001)
 
         # Handle PyInstaller bundled vs normal execution

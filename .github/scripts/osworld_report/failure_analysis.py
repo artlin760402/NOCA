@@ -24,7 +24,7 @@ import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
-from xml.etree import ElementTree
+from xml.etree import ElementTree  # ElementTree only parses DOCTYPE-rejected XML below # nosec B405
 
 CATEGORIES = {
     "agent_error": "Agent error or judgement",
@@ -291,7 +291,7 @@ def _parse_xml(data: bytes):
     # not resolve external entities.
     if b"<!DOCTYPE" in data:
         raise ValueError("XML with DOCTYPE is not accepted")
-    return ElementTree.fromstring(data)
+    return ElementTree.fromstring(data)  # DOCTYPE rejected above; ElementTree resolves no external entities # nosec B314
 
 
 def _xml_text(data: bytes, para: str) -> str:

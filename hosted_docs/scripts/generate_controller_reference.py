@@ -90,7 +90,7 @@ def signature_schema(name):
                 node.body = ([ast.Expr(value=ast.Constant(value=doc))] if doc else []) + [ast.Pass()]
                 nodes.append(node)
         module = ast.fix_missing_locations(ast.Module(body=nodes, type_ignores=[]))
-        exec(compile(module, str(path), 'exec'), namespace)
+        exec(compile(module, str(path), 'exec'), namespace)  # execs stubbed route definitions from this repo to build docs # nosec B102
         if 'router' in namespace: app.include_router(namespace['router'])
     return app.openapi()
 

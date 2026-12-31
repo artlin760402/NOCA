@@ -41,7 +41,7 @@ def main():
         # Run the service
         uvicorn.run(
             app,
-            host="0.0.0.0",
+            host="0.0.0.0",  # VM-internal controller behind fail-closed bearer auth # nosec B104
             port=8000,
             log_level="info",
             ws="websockets",

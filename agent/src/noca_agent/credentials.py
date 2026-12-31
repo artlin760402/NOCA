@@ -59,7 +59,7 @@ def _call(arguments, value=None):
     command = _credential_command()
     root = os.environ.get("NOCA_CREDENTIAL_ROOT") or str(Path.home() / ".noca")
     try:
-        result = subprocess.run([command, "credentials", "--root", root, *arguments],
+        result = subprocess.run([command, "credentials", "--root", root, *arguments],  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args - argv form, CLI path owner/permission-validated in _credential_command
                                 input=value, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                 timeout=8, check=False)
     except (OSError, subprocess.SubprocessError):

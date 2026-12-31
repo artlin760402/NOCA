@@ -22,7 +22,7 @@ if "auth_token_file" not in ServiceSettings.model_fields:
     raise SystemExit("credential_delivery_unsupported")
 
 settings = json.loads(sys.argv[1])
-secret = Path("/dev/shm") / f"noca-credentials-{os.getuid()}" / "service-token"
+secret = Path("/dev/shm") / f"noca-credentials-{os.getuid()}" / "service-token"  # per-uid token dir on tmpfs, opened with O_NOFOLLOW checks # nosec B108
 if settings["use_token"]:
     read_runtime_file(secret)
 

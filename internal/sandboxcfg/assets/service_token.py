@@ -33,7 +33,7 @@ def deliver(token):
     uid = os.getuid()
     flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
     os.umask(0o077)
-    shm = os.open("/dev/shm", flags)
+    shm = os.open("/dev/shm", flags)  # tmpfs token dir created 0o700 via dir_fd, mount verified # nosec B108
     dirname = f"noca-credentials-{uid}"
     if token:
         try:
