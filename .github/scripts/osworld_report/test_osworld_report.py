@@ -334,3 +334,9 @@ class AnalysisLoopTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class XmlSafetyTests(unittest.TestCase):
+    def test_doctype_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "DOCTYPE"):
+            fa._parse_xml(b'<!DOCTYPE x [<!ENTITY a "b">]><x>&a;</x>')

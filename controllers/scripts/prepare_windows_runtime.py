@@ -18,6 +18,29 @@ URL = (
 SHA256 = '67215a7bf1643e33d01b17ee3f1e91a8b0b39163746855ee02594bf0608f68b4'
 
 
+def _validated_members(source, destination):
+    """Reject archive members that could write outside destination.
+
+    Archives are SHA-256 pinned before extraction; this is defense in depth
+    so a compromised or substituted archive cannot traverse paths or plant
+    links/devices outside the build tree. Old runner Pythons lack
+    tarfile's data filter, so validate members explicitly.
+    """
+    destination = destination.resolve()
+    members = source.getmembers()
+    for member in members:
+        target = (destination / member.name).resolve()
+        if target != destination and destination not in target.parents:
+            raise ValueError(f'Archive member escapes destination: {member.name}')
+        if member.issym() or member.islnk():
+            link_target = (target.parent / member.linkname).resolve()
+            if link_target != destination and destination not in link_target.parents:
+                raise ValueError(f'Archive link escapes destination: {member.name}')
+        elif not (member.isfile() or member.isdir()):
+            raise ValueError(f'Unsupported archive member type: {member.name}')
+    return members
+
+
 def prepare(destination):
     if destination.exists():
         raise FileExistsError(destination)
@@ -31,7 +54,7 @@ def prepare(destination):
         # Only this digest-pinned upstream archive is accepted. Python on old
         # runners does not have tarfile's data extraction filter.
         with tarfile.open(fileobj=archive, mode='r:gz') as source:
-            source.extractall(destination)
+            source.extractall(destination, members=_validated_members(source, destination))
     python = destination / 'python' / 'python.exe'
     subprocess.run([str(python), '-c',
                     'import sys; assert sys.version_info[:3] == (3, 11, 18)'], check=True)
